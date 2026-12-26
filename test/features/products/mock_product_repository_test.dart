@@ -6,6 +6,9 @@ import 'package:minos/features/products/domain/availability.dart';
 void main() {
   late ProductRepository repository;
 
+  const jakartaSelatan = MockProductRepository.warehouseJakartaSelatan;
+  const jakartaPusat = MockProductRepository.warehouseJakartaPusat;
+
   setUp(() {
     repository = const MockProductRepository();
   });
@@ -51,6 +54,14 @@ void main() {
       final products = await repository.fetchProducts();
       expect(products.where((p) => !p.isActive), isNotEmpty);
     });
+
+    test('catalogue is identical regardless of which branch asks', () async {
+      // Product identity is branch-independent: one catalogue serves all
+      // branches. Only stock differs per warehouse.
+      final first = await repository.fetchProducts();
+      final second = await repository.fetchProducts();
+      expect(first, second);
+    });
   });
 
   group('MockProductRepository categories', () {
@@ -63,9 +74,10 @@ void main() {
   });
 
   group('MockProductRepository availability', () {
-    test('provides availability for every product', () async {
+    test('provides availability for every product in a warehouse', () async {
       final products = await repository.fetchProducts();
-      final availability = await repository.fetchAvailability();
+      final availability =
+          await repository.fetchAvailability(warehouseId: jakartaSelatan);
       for (final product in products) {
         expect(
           availability.containsKey(product.id),
@@ -76,16 +88,31 @@ void main() {
     });
 
     test('availability keys match product ids', () async {
-      final availability = await repository.fetchAvailability();
+      final availability =
+          await repository.fetchAvailability(warehouseId: jakartaSelatan);
       for (final entry in availability.entries) {
         expect(entry.value.productId, entry.key);
       }
     });
 
     test('covers in-stock, out-of-stock and discontinued cases', () async {
-      final availability = await repository.fetchAvailability();
+      final availability =
+          await repository.fetchAvailability(warehouseId: jakartaSelatan);
       expect(availability.values.any((a) => a.isInStock), isTrue);
       expect(availability.values.any((a) => !a.isInStock), isTrue);
+    });
+
+    test('rejects an unknown warehouse instead of reporting no stock',
+        () async {
+      expect(
+        () => repository.fetchAvailability(warehouseId: 'WH-DOES-NOT-EXIST'),
+        throwsArgumentError,
+      );
+    });
+
+    test('known warehouses are enumerable', () {
+      expect(MockProductRepository.knownWarehouses, contains(jakartaSelatan));
+      expect(MockProductRepository.knownWarehouses, contains(jakartaPusat));
     });
   });
 

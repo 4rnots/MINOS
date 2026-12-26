@@ -24,9 +24,21 @@ abstract class ProductRepository {
   /// Returns all product categories.
   Future<List<Category>> fetchCategories();
 
-  /// Returns availability for every product in the catalogue.
+  /// Returns availability for every product in the catalogue, drawn from
+  /// the given [warehouseId].
+  ///
+  /// The warehouse is a required argument rather than an implicit default
+  /// because stock is per-branch: the same product has different quantities
+  /// in different stores, and guessing a warehouse would silently report
+  /// another branch's numbers. Callers pass `PosContext.warehouseId`.
   ///
   /// Batch lookup is the default because the cashier grid renders stock
   /// badges for the whole catalogue at once.
-  Future<Map<String, Availability>> fetchAvailability();
+  ///
+  /// Throws [ArgumentError] when [warehouseId] is not a known warehouse,
+  /// so a misconfigured context fails visibly instead of appearing to have
+  /// no stock.
+  Future<Map<String, Availability>> fetchAvailability({
+    required String warehouseId,
+  });
 }

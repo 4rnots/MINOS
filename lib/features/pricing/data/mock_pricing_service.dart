@@ -31,7 +31,21 @@ class MockPricingService implements PricingService {
     name: 'Member',
   );
 
-  static const List<PriceList> priceLists = <PriceList>[retailList, memberList];
+  /// Second branch's selling list.
+  ///
+  /// Jakarta Pusat carries different prices from Jakarta Selatan for the
+  /// same items, which is exactly the case that makes a price-on-product
+  /// design untenable.
+  static const PriceList branchBList = PriceList(
+    id: 'PL-BRANCH-B',
+    name: 'Retail — Jakarta Pusat',
+  );
+
+  static const List<PriceList> priceLists = <PriceList>[
+    retailList,
+    memberList,
+    branchBList,
+  ];
 
   /// Product id → list id → amount.
   static final Map<String, Map<String, Money>> _prices =
@@ -39,51 +53,63 @@ class MockPricingService implements PricingService {
     'ITEM-BEER-001': {
       'PL-RETAIL': const Money.minor(28000),
       'PL-MEMBER': const Money.minor(25000),
+      'PL-BRANCH-B': const Money.minor(30000),
     },
     'ITEM-BEER-002': {
       'PL-RETAIL': const Money.minor(38000),
       'PL-MEMBER': const Money.minor(34000),
+      'PL-BRANCH-B': const Money.minor(40000),
     },
     'ITEM-BEER-003': {
       'PL-RETAIL': const Money.minor(42000),
       'PL-MEMBER': const Money.minor(38000),
+      'PL-BRANCH-B': const Money.minor(45000),
     },
     'ITEM-WINE-001': {
       'PL-RETAIL': const Money.minor(285000),
       'PL-MEMBER': const Money.minor(260000),
+      'PL-BRANCH-B': const Money.minor(295000),
     },
     'ITEM-WINE-002': {
       'PL-RETAIL': const Money.minor(310000),
       'PL-MEMBER': const Money.minor(285000),
+      'PL-BRANCH-B': const Money.minor(320000),
     },
     'ITEM-SPR-001': {
       'PL-RETAIL': const Money.minor(875000),
       'PL-MEMBER': const Money.minor(820000),
+      'PL-BRANCH-B': const Money.minor(890000),
     },
     'ITEM-SPR-002': {
       'PL-RETAIL': const Money.minor(640000),
       'PL-MEMBER': const Money.minor(600000),
+      'PL-BRANCH-B': const Money.minor(655000),
     },
     'ITEM-SOFT-001': {
       'PL-RETAIL': const Money.minor(9500),
       'PL-MEMBER': const Money.minor(8500),
+      'PL-BRANCH-B': const Money.minor(10000),
     },
     'ITEM-SOFT-002': {
       'PL-RETAIL': const Money.minor(9500),
       'PL-MEMBER': const Money.minor(8500),
+      'PL-BRANCH-B': const Money.minor(10000),
     },
     'ITEM-SOFT-003': {
       // No member price: water is priced the same for everyone, so the
       // member list legitimately has no entry for it.
       'PL-RETAIL': const Money.minor(5000),
+      'PL-BRANCH-B': const Money.minor(5500),
     },
     'ITEM-SNACK-001': {
       'PL-RETAIL': const Money.minor(18000),
       'PL-MEMBER': const Money.minor(16500),
+      'PL-BRANCH-B': const Money.minor(19000),
     },
     'ITEM-SNACK-002': {
       'PL-RETAIL': const Money.minor(15500),
       'PL-MEMBER': const Money.minor(14000),
+      'PL-BRANCH-B': const Money.minor(16000),
     },
     // ITEM-SOFT-004 is discontinued and deliberately has no price on any
     // list, so "cannot be sold" is representable.
