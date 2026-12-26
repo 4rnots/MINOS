@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security policy for MINOS *debug* builds only.
+
+  This file lives in the `debug` source set, so it is not merged into release or
+  profile builds. A shipped APK therefore never contains this cleartext
+  allowance.
+
+  Cleartext stays denied by default; it is re-enabled for exactly one host — the
+  ERPNext / POS Next sandbox on CT 103, which is served over plain HTTP on port
+  8080. `includeSubdomains` is false, so no neighbouring host inherits the
+  allowance, and there is no wildcard entry.
+
+  When the sandbox is retired, delete the domain-config block below; nothing else
+  in the app depends on cleartext.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Sandbox CT 103. Debug builds only. Never merged into release. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">100.123.183.103</domain>
+    </domain-config>
+</network-security-config>

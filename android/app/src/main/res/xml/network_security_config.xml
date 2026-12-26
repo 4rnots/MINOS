@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security policy for MINOS release and profile builds.
+
+  Cleartext HTTP is denied for every domain, so a release build physically
+  cannot talk to a plain-http backend. ERPNext must be served over HTTPS.
+
+  This is a second, independent layer of defence: `AppConfig` already refuses a
+  non-HTTPS `MINOS_BASE_URL` unless `MINOS_ALLOW_INSECURE=true` is passed
+  explicitly. Here the restriction is enforced by the platform, below the
+  application code, so neither layer can be bypassed by a mistake in the other.
+
+  Debug builds replace this file with
+  android/app/src/debug/res/xml/network_security_config_debug.xml, which permits
+  cleartext for the CT 103 sandbox host only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

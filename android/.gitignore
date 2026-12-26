@@ -1,5 +1,8 @@
 gradle-wrapper.jar
 /.gradle
+# Gradle's root project build directory. Without this, every Android build
+# leaves an untracked android/build/ that pollutes `git status`.
+/build/
 /captures/
 /gradlew
 /gradlew.bat

@@ -1,8 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- MINOS is a networked POS client: every build type must reach ERPNext.
+         Flutter injects INTERNET only into the debug and profile manifests (for
+         hot reload), so without this line release builds have no network access
+         at all and would ship unable to log in. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="minos"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"
