@@ -26,6 +26,7 @@ class FrappeEnvelopeFormatException implements Exception {
 final class FrappeEnvelope {
   const FrappeEnvelope._({
     this.message,
+    this.fullName,
     this.errorType,
     this.errorMessages = const <String>[],
   });
@@ -48,6 +49,7 @@ final class FrappeEnvelope {
 
     return FrappeEnvelope._(
       message: decoded['message'],
+      fullName: _asText(decoded['full_name']),
       errorType: errorType,
       errorMessages: _parseServerMessages(decoded['_server_messages']),
     );
@@ -59,6 +61,18 @@ final class FrappeEnvelope {
 
   /// The success payload. Untyped on purpose: callers map it to domain types.
   final Object? message;
+
+  /// The authenticated user's display name, or `null`.
+  ///
+  /// Frappe's login response sends `full_name` as a **sibling** of `message`,
+  /// not inside it — verified on sandbox 15.53.0, whose login response carries
+  /// `message`, `full_name` and `home_page` and no `user_id`. It is the only
+  /// server-confirmed human name the client receives, so it is read here rather
+  /// than guessed from the submitted username.
+  ///
+  /// Trimmed and length-bounded like a server message; blank becomes `null`, so
+  /// a caller must treat `null` as "no identity", never as "use the username".
+  final String? fullName;
 
   /// Frappe exception class, e.g. `frappe.exceptions.ValidationError`.
   final String? errorType;
@@ -82,6 +96,9 @@ final class FrappeEnvelope {
     }
     return null;
   }
+
+  /// [fullName] when the server sent one; never derived from [message].
+  String? get fullNameAsString => fullName;
 
   /// [message] as a string, or `null` when it is not one.
   String? get messageAsString {

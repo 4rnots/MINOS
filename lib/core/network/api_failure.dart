@@ -32,6 +32,9 @@ sealed class ApiFailure {
     if (statusCode == 403) {
       return const PermissionFailure();
     }
+    if (statusCode == 429) {
+      return const RateLimitedFailure();
+    }
     if (statusCode >= 500 && statusCode < 600) {
       return ServerFailure(statusCode: statusCode);
     }
@@ -135,6 +138,19 @@ final class CsrfFailure extends ApiFailure {
 
   @override
   String get code => 'csrf';
+}
+
+/// The server refused the request because too many attempts were made: 429.
+///
+/// Frappe throttles repeated failed logins per IP address **and** per user, so
+/// this is not a credential verdict: the password may well be correct and the
+/// caller must wait rather than try again. Automatic retries would deepen the
+/// throttle, which is why nothing in this client resends on 429.
+final class RateLimitedFailure extends ApiFailure {
+  const RateLimitedFailure() : super(statusCode: 429);
+
+  @override
+  String get code => 'rate_limited';
 }
 
 /// The server failed while handling the request: 5xx.
